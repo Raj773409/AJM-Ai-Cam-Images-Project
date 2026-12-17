@@ -1,0 +1,52 @@
+{
+  "name": "ajm-christmas-memories",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "db:setup": "node scripts/db-setup.mjs",
+    "db:copy-pglite": "node scripts/copy-pglite-to-mysql.mjs",
+    "predev": "node scripts/setup.mjs --assets",
+    "dev": "next dev",
+    "dev:https": "next dev --experimental-https -H 0.0.0.0",
+    "prebuild": "node scripts/setup.mjs --assets",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "test:eval": "vitest run tests/face-eval.test.ts",
+    "test:perf": "vitest run tests/performance.test.ts",
+    "test:drive": "vitest run tests/drive.test.ts tests/drive-restart.test.ts",
+    "test:drive-perf": "vitest run tests/drive-perf.test.ts",
+    "fixtures": "node scripts/make-fixtures.mjs",
+    "images": "node scripts/optimize-images.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-pgvector": "^0.1.3",
+    "gsap": "^3.12.7",
+    "lucide-react": "^0.468.0",
+    "mysql2": "^3.27.0",
+    "next": "^16.5.2",
+    "onnxruntime-node": "^1.31.1",
+    "onnxruntime-web": "^1.31.1",
+    "pg": "^8.23.1",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
+  }
+}

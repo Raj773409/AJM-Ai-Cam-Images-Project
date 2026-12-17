@@ -1,0 +1,94 @@
+{
+  "measuredAt": "2026-12-17T10:34:25.694Z",
+  "machine": {
+    "cpus": 8,
+    "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+    "memoryGb": 12,
+    "node": "v22.23.4",
+    "platform": "win32"
+  },
+  "setup": {
+    "photos": 60,
+    "photoBytesAvg": 1674923,
+    "resolution": "2400x1600 JPEG",
+    "driveLatencyMsPerRequest": 30,
+    "google": "local stand-in (tests/support/fake-google.mjs)",
+    "database": "PGlite in memory"
+  },
+  "importThroughput": [
+    {
+      "concurrency": 1,
+      "photos": 60,
+      "totalSeconds": 91.38,
+      "photosPerMinute": 39,
+      "megabytesPerSecond": 1.05,
+      "discovery": {
+        "seconds": 0.63,
+        "apiCalls": 6,
+        "filesSeen": 60
+      },
+      "driveRequestsTotal": 66,
+      "filesStored": 301
+    },
+    {
+      "concurrency": 2,
+      "photos": 60,
+      "totalSeconds": 66.13,
+      "photosPerMinute": 54,
+      "megabytesPerSecond": 1.45,
+      "discovery": {
+        "seconds": 1.03,
+        "apiCalls": 6,
+        "filesSeen": 60
+      },
+      "driveRequestsTotal": 66,
+      "filesStored": 301
+    },
+    {
+      "concurrency": 4,
+      "photos": 60,
+      "totalSeconds": 37.1,
+      "photosPerMinute": 97,
+      "megabytesPerSecond": 2.58,
+      "discovery": {
+        "seconds": 0.93,
+        "apiCalls": 6,
+        "filesSeen": 60
+      },
+      "driveRequestsTotal": 66,
+      "filesStored": 301
+    }
+  ],
+  "incremental": {
+    "photosInDrive": 61,
+    "noChangeCheck": {
+      "seconds": 0.12,
+      "syncSeconds": 0.06,
+      "driveRequests": 1,
+      "apiCalls": 1,
+      "newFiles": 0
+    },
+    "oneNewPhotoViaChangesApi": {
+      "seconds": 1.7,
+      "syncSeconds": 0.06,
+      "driveRequests": 2,
+      "apiCalls": 1,
+      "newFiles": 1
+    },
+    "fullReconcile": {
+      "seconds": 0.7,
+      "syncSeconds": 0.66,
+      "driveRequests": 6,
+      "apiCalls": 6,
+      "newFiles": 0
+    }
+  },
+  "endToEndWithFaceIndexing": {
+    "photos": 18,
+    "source": "tests/fixtures/events (synthetic test set)",
+    "totalSeconds": 7.47,
+    "secondsPerPhoto": 0.42,
+    "facesIndexed": 23,
+    "indexed": 18
+  }
+}

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJM Phase 1 and 2 report</title>
+<meta name="claude:search" content="Delivery report for the AJM church photo website: the Phase 1 cinematic scroll-story redesign and the Phase 2 selfie face search that finds a visitor's event photos. Covers architecture, database schema, model licensing, API endpoints, match tests, false-match evaluation, measured performance, privacy checks, screenshots and limitations. Ivory and burgundy pages with screenshots, bar charts and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f0,#120d14);--panel:light-dark(#f4ecdf,#1d1520);--ink:light-dark(#1c1a1f,#f3ece2);--soft:light-dark(#5e5559,#bfb3b0);
+--wine:light-dark(#7a1630,#e07a92);--wineb:#7a1630;--gold:light-dark(#9a7330,#d9b673);--line:light-dark(#e9dcc8,#33283a);--ok:light-dark(#2f6b3c,#7cc48d);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:24px;margin-top:1.4em}
+p,li{max-width:70ch}p{margin:0 0 1em}a{color:var(--wine)}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.top{background:var(--wineb);color:#fbf4ea}
+.top h1{color:#fff}.top a{color:#f5d9a0}
+.meta{color:#ecd3a0;font-size:15px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero figure{margin:0}.hero img{border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.hero figcaption{font-size:13px;color:#ecd3a0;margin-top:8px}
+.lead{font-size:18px}
+.todo{background:rgba(255,255,255,.08);border-radius:12px;padding:16px 20px;margin-top:18px}
+.todo b{color:#f5d9a0}.todo ol{margin:.4em 0 0;padding-left:1.2em}.todo li{margin:.25em 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;background:var(--line);border-block:1px solid var(--line)}
+.figs div{background:var(--bg);padding:20px clamp(14px,2vw,24px)}
+.figs b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;line-height:1;color:var(--wine)}
+.figs span{font-size:14px;color:var(--soft)}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--gold)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(18px,3vw,40px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:.6em 0 1.4em}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td:first-child{font-weight:600}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.alt code{background:var(--bg)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:1em 0;list-style:none}
+.flow li{flex:1 1 140px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.flow li b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;color:var(--wine)}
+.bars{margin:1em 0 1.6em}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.row i{display:block;height:14px;border-radius:3px;background:var(--wine)}
+.row i.g{background:var(--gold)}
+.row em{font-style:normal;color:var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+.row.hl span{font-weight:700;color:var(--wine)}
+.note{font-size:14px;color:var(--soft)}
+.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.shots figure{margin:0}.shots img{border-radius:10px;border:1px solid var(--line)}
+.shots figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.shots .tall img{max-height:520px;width:auto;margin:0 auto}
+.lim li{margin:.5em 0}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.row{grid-template-columns:7em minmax(0,1fr) 4.6em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+ <div class="in hero">
+  <div>
+   <div class="meta">Agni Jwala Ministries photo site · Delivery report · 17 December 2026</div>
+   <h1>Phase 1 and Phase 2 are built and verified, and Phase 2 is ready for acceptance review</h1>
+   <p class="lead">Phase 1 is the cinematic scroll-story website. Phase 2 lets a visitor give consent, take a selfie, and see only the event photos they are probably in, then preview and download them. Every Phase 2 check passed:</p>
+   <ul>
+    <li>58 automated tests</li>
+    <li>22 end-to-end browser checks</li>
+    <li>a production build and smoke test</li>
+    <li>a Phase 1 regression pass</li>
+   </ul>
+   <p>The match quality figures come from a small synthetic test set. Real accuracy is still unproven.</p>
+   <div class="todo"><b>Before launch, AJM needs to:</b>
+    <ol>
+     <li>Review Phase 2 and accept it, or send changes. Phase 3 (Google Drive sync) does not start until then.</li>
+     <li>Supply a consented, labelled set of real event photos so accuracy and thresholds can be measured on real faces.</li>
+     <li>Arrange a legal and privacy review of biometric processing, the consent text and model licensing for your jurisdiction.</li>
+     <li>Decide on children. Today, under-18s are blocked from face search and sent to manual browsing.</li>
+     <li>Provide production hosting, PostgreSQL and secrets.</li>
+    </ol>
+   </div>
+  </div>
+  <figure>
+   <img src="screenshots/p2-05-results.jpg" alt="Find my photos results page showing seven matched event photos with strong and likely tiers, album filters and a download all button">
+   <figcaption>Phase 2 results: seven photos found from one selfie in the demo event.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<section class="figs" aria-label="Key figures">
+ <div><b>58 / 58</b><span>automated tests passed (unit, API, evaluation, performance)</span></div>
+ <div><b>22 / 22</b><span>end-to-end browser checks passed, with no page errors</span></div>
+ <div><b>0</b><span>false matches at the 0.42 threshold, in 114 impostor pairs (small synthetic set)</span></div>
+ <div><b>159 ms</b><span>median selfie search, from upload to first results (23 indexed faces)</span></div>
+ <div><b>47 ms</b><span>median search across 100,000 faces (in-memory index)</span></div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#phase1">Phase 1</a><a href="#architecture">1 Architecture</a><a href="#schema">2 Schema</a><a href="#models">3 Models and licensing</a><a href="#api">4 API</a><a href="#tests">5 Match tests</a><a href="#accuracy">6 False matches</a><a href="#performance">7 Performance</a><a href="#privacy">8 Security and privacy</a><a href="#screens">9 Screenshots</a><a href="#limits">10 Limitations</a>
+</nav>
+
+<section class="band" id="phase1">
+ <div class="in">
+  <h2>Phase 1 delivered the cinematic scroll-story site, but without the Three.js diorama</h2>
+  <div class="two">
+   <div>
+    <p>The home page is a long scroll story in the brief's ivory, champagne-gold and burgundy palette, inspired by the ROVIX portfolio but carrying no ROVIX branding. It has six chapters:</p>
+    <ul>
+     <li>a cinematic hero</li>
+     <li>the story chapter</li>
+     <li>the celebration gallery</li>
+     <li>memory discovery</li>
+     <li>about</li>
+     <li>the premium footer</li>
+    </ul>
+    <p>GSAP ScrollTrigger drives pinned scenes and parallax. The page also has a floating navbar, side navigation, a floating "Find my photos" button, a custom cursor and falling snow.</p>
+    <p>The <code>/find</code> and <code>/admin</code> pages were laid out in Phase 1, and Phase 2 now connects them to a real backend.</p>
+    <p><b>Gap against the brief:</b> the Phase 2 brief refers to a "Three.js Bethlehem Starlight diorama". It was never built. Phase 1 creates the night-sky Bethlehem effect with layered, colour-graded photographs and GSAP instead. If you want a real 3D scene, it needs to be scheduled as separate work.</p>
+    <p><b>Checked again after Phase 2:</b></p>
+    <ul>
+     <li>Desktop and mobile both render with no console errors and no sideways overflow.</li>
+     <li>The scroll height is unchanged (15,891 px on desktop).</li>
+     <li>No Phase 1 animation was removed.</li>
+    </ul>
+    <p class="note">Phase 1 imagery is openly licensed stock from Wikimedia Commons, Flickr and StockSnap (CC0 / CC BY / CC BY-SA), credited in <code>public/scenes/CREDITS.md</code>. Some of it shows real people, including a children's choir. Replace it with AJM's own photographs, taken with permission, before launch.</p>
+   </div>
+   <div class="shots">
+    <figure><img src="screenshots/p1-01-hero.jpg" alt="Phase 1 hero"><figcaption>Hero</figcaption></figure>
+    <figure><img src="screenshots/p1-04-memories.jpg" alt="Phase 1 celebration chapter"><figcaption>Celebration chapter</figcaption></figure>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="architecture">
+ <div class="in">
+  <h2>1 · Architecture: one Next.js service runs the site, API, job worker and face index</h2>
+  <ol class="flow">
+   <li><b>Consent</b>The visitor ticks the consent box and confirms they are 18 or over. The server records the policy version.</li>
+   <li><b>Camera</b>The front camera gives live, on-device guidance. The visitor captures, then confirms. Nothing is captured automatically.</li>
+   <li><b>Detect</b>YuNet finds the face and 5 landmarks. A quality check rejects dark, blurry, small or multi-face photos.</li>
+   <li><b>Embed</b>The face is aligned, then SFace produces a 128-number template. The template stays in server memory and is never saved.</li>
+   <li><b>Match</b>The template is compared with the encrypted index of event faces, keeping the best face per photo. Near-duplicate photos are folded together.</li>
+   <li><b>Results</b>Photos appear in strong, likely and possible tiers, with no scores shown. Visitors can preview, download one photo or a ZIP, or delete the search.</li>
+  </ol>
+  <div class="two">
+   <div>
+    <h3>Server</h3>
+    <ul>
+     <li>Next.js 16 App Router route handlers on the Node runtime.</li>
+     <li>Face models run on onnxruntime-node, and images are processed with sharp.</li>
+     <li>The database is PostgreSQL through <code>pg</code>. In development, it is embedded PGlite with pgvector.</li>
+     <li>Photo indexing runs as background jobs in the database, with retries and backoff.</li>
+     <li>Selfie searches use a separate in-memory queue, so a selfie never reaches disk. Searches always run before indexing work.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Browser</h3>
+    <ul>
+     <li>The live camera hints run YuNet on onnxruntime-web (WebAssembly), entirely on the device.</li>
+     <li>Only the one photo the visitor confirms is uploaded.</li>
+     <li>The gallery uses a masonry grid with lazy thumbnails, skeleton placeholders, a full-screen preview with swipe and keyboard controls, multi-select, and a ZIP download with a progress bar.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="schema">
+ <div class="in">
+  <h2>2 · Schema: biometric data lives in its own locked schema, encrypted</h2>
+  <p>Migrations are SQL files in <code>db/migrations/</code>. They run automatically at startup and are recorded in <code>schema_migrations</code>. Two optional files cover production:</p>
+  <ul>
+   <li><code>db/roles.sql</code> removes access to the <code>biometric</code> schema from every role except the application's own.</li>
+   <li><code>db/pgvector.sql</code> adds the optional HNSW vector index.</li>
+  </ul>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Table</th><th>Schema</th><th>Holds</th><th>Key indexes</th></tr></thead>
+   <tbody>
+    <tr><td>events, albums</td><td>public</td><td>Events, and albums with visibility (public, match only, hidden) and a face-search opt-in</td><td>slug, event</td></tr>
+    <tr><td>photos</td><td>public</td><td>Files, indexing status, face count, SHA-256 content hash, perceptual hash</td><td>unique content hash, album + status</td></tr>
+    <tr><td>consent_records</td><td>public</td><td>Hashed token, policy version, 18+ confirmation, day-scoped IP hash, withdrawal</td><td>token hash</td></tr>
+    <tr><td>search_sessions</td><td>public</td><td>Status, stage, quality issues, counts, timings, expiry. No biometrics</td><td>status, expires</td></tr>
+    <tr><td>download_events, audit_log</td><td>public</td><td>Download counts and bytes, admin actions</td><td>time</td></tr>
+    <tr><td>jobs</td><td>public</td><td>Background queue for indexing and retention purges</td><td>status + run after</td></tr>
+    <tr><td>faces</td><td>biometric</td><td>Face box, detection score, quality, model, key id, AES-256-GCM encrypted template</td><td>photo</td></tr>
+    <tr><td>search_results</td><td>biometric</td><td>Session → photo, score, tier, rank, folded duplicates</td><td>session + rank</td></tr>
+    <tr><td>index_state</td><td>biometric</td><td>Version counter that tells the server to reload its in-memory index</td><td>—</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="models">
+ <div class="in">
+  <h2>3 · Models and licensing: OpenCV's YuNet and SFace, both under commercial-friendly licences</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Model</th><th>Role</th><th>Licence</th><th>Notes</th></tr></thead>
+   <tbody>
+    <tr><td>YuNet 2023mar</td><td>Face detection plus 5 landmarks (server and browser)</td><td>MIT</td><td>337 KB. Run at several scales and in tiles so small faces in group photos are found</td></tr>
+    <tr><td>SFace 2021dec</td><td>128-number face template</td><td>Apache-2.0</td><td>37 MB, runs on CPU. Faces are aligned to a 5-point template first</td></tr>
+    <tr><td>InsightFace (evaluated, rejected)</td><td>—</td><td>Code MIT; pretrained models non-commercial research only</td><td>Cannot be used for AJM without a commercial licence</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <ul>
+   <li>The models are downloaded by <code>npm run setup</code> and checked against SHA-256 hashes.</li>
+   <li>The licence check covered the published model files only. The provenance of SFace's training data has not been verified, so include it in the legal review.</li>
+   <li>Visitor faces are never used to train or tune any model.</li>
+  </ul>
+  <p><b>Thresholds (cosine similarity)</b>, all configurable:</p>
+  <ul>
+   <li><b>0.55 and above:</b> "strong match"</li>
+   <li><b>0.42 and above:</b> "likely you"</li>
+   <li><b>0.36 and above:</b> "possible", shown only if the visitor turns it on</li>
+  </ul>
+  <p>The interface never calls a match certain.</p>
+ </div>
+</section>
+
+<section class="band" id="api">
+ <div class="in">
+  <h2>4 · API endpoints: every photo request is authorised on the server</h2>
+  <div class="two">
+   <div class="scroll">
+   <table>
+    <thead><tr><th>Public endpoint</th><th>Access</th></tr></thead>
+    <tbody>
+     <tr><td><code>GET /api/events</code>, <code>GET /api/gallery</code></td><td>Anyone; public albums only, paginated</td></tr>
+     <tr><td><code>POST / GET / DELETE /api/consent</code></td><td>Grant, check, withdraw (withdrawing also deletes the visitor's searches)</td></tr>
+     <tr><td><code>POST /api/search</code></td><td>Needs consent. Accepts a selfie up to 10 MB and returns 202 with a session</td></tr>
+     <tr><td><code>GET /api/search/:id</code></td><td>Search owner only; stage and progress</td></tr>
+     <tr><td><code>GET /api/search/:id/results</code></td><td>Search owner only. Tiers and ranks, never scores or templates</td></tr>
+     <tr><td><code>DELETE /api/search/:id</code></td><td>Deletes the results immediately</td></tr>
+     <tr><td><code>GET /api/photos/:id/:variant</code></td><td>Public album, the visitor's own match, or an admin. Anyone else gets 404</td></tr>
+     <tr><td><code>GET /api/download?ids=</code></td><td>Same rule as photos; streamed ZIP of up to 200 photos</td></tr>
+    </tbody>
+   </table>
+   </div>
+   <div class="scroll">
+   <table>
+    <thead><tr><th>Admin endpoint</th><th>Purpose</th></tr></thead>
+    <tbody>
+     <tr><td><code>/api/admin/session</code></td><td>Password login, signed session cookie, logout</td></tr>
+     <tr><td><code>/api/admin/overview</code></td><td>Indexing status, queue, failed jobs, search activity, latency, match stats</td></tr>
+     <tr><td><code>/api/admin/events</code></td><td>Events, albums, visibility, face-search opt-in</td></tr>
+     <tr><td><code>/api/admin/photos</code> (+ <code>/:id</code>)</td><td>Upload with progress, re-index, exclude, delete</td></tr>
+     <tr><td><code>/api/admin/jobs</code></td><td>Failed jobs, retry</td></tr>
+     <tr><td><code>/api/admin/biometric</code></td><td>Delete face data by photo, album, event or everything (typed confirmation), purge searches, run retention</td></tr>
+    </tbody>
+   </table>
+   </div>
+  </div>
+  <p class="note">Full request and response details are in <code>docs/PHASE2.md</code> in the repository.</p>
+ </div>
+</section>
+
+<section class="band alt" id="tests">
+ <div class="in">
+  <h2>5 · Match tests: all 58 automated tests and 22 browser checks pass</h2>
+  <div class="two">
+   <div>
+    <h3>Automated tests (<code>npm test</code>, 127 s)</h3>
+    <div class="bars">
+     <div class="row"><span>API and privacy</span><i style="width:100%"></i><em>31 pass</em></div>
+     <div class="row"><span>Unit</span><i style="width:61%"></i><em>19 pass</em></div>
+     <div class="row"><span>Performance</span><i style="width:23%"></i><em>7 pass</em></div>
+     <div class="row"><span>Face evaluation</span><i style="width:3%"></i><em>1 pass</em></div>
+    </div>
+    <p>The tests cover the brief's checklist:</p>
+    <ul>
+     <li>face detection, including multi-face group photos</li>
+     <li>templates and similarity</li>
+     <li>tier thresholds</li>
+     <li>no-match and no-face results</li>
+     <li>invalid and corrupt images</li>
+     <li>camera-permission error mapping</li>
+     <li>consent required, and consent withdrawn</li>
+     <li>access to private albums and other visitors' searches refused</li>
+     <li>deletion</li>
+     <li>exact-duplicate and near-duplicate photos</li>
+     <li>rate limits</li>
+     <li>proof that no templates or scores appear in any response</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Demo event results</h3>
+    <p>The demo event has 20 photos, 14 of them public.</p>
+    <ul>
+     <li>14 photos were indexed, with 23 faces between them.</li>
+     <li>One photo was skipped by design because its face is only 22 px across, below the 24 px minimum.</li>
+     <li>Five decoration and scene photos correctly have no faces.</li>
+    </ul>
+    <p>One selfie of the test subject returns 7 photos: 3 strong and 4 likely, including group photos where the subject is one of 3 to 4 people. The encrypted index and the pgvector index return the same 7 photos in the same order.</p>
+    <h3>End-to-end in a real browser (Chromium, fake camera)</h3>
+    <ul>
+     <li>Consent gating works, and the under-18 message appears.</li>
+     <li>The live hint "Looks great" appears.</li>
+     <li>Capture and confirm find the 7 matches.</li>
+     <li>The preview opens, navigates and closes.</li>
+     <li>A single download and a ZIP download both work.</li>
+     <li>Deleting the search works.</li>
+     <li>Browsing shows 14 public photos.</li>
+     <li>When the camera is blocked, the visitor is guided to an upload instead.</li>
+     <li>A photo with no face asks for a retake.</li>
+     <li>The mobile layout has no overflow.</li>
+     <li>The admin page rejects a wrong password and accepts uploads.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="accuracy">
+ <div class="in">
+  <h2>6 · False matches and misses: no false matches in this test set, but too many misses to trust yet</h2>
+  <div class="two">
+   <div>
+    <p>The test set has 26 detected faces, which give 184 same-person pairs and 114 different-person pairs. The faces are AI-generated people cropped from the design mockups, and most are small (under 48 px). Same-person scores ranged from 0.21 to 0.77 (mean 0.45). Different-person scores ranged from −0.19 to 0.35 (mean 0.03).</p>
+    <ul>
+     <li><b>False-match rate</b> (photos shown that are not you): <span class="ok">0%</span> at both 0.42 and 0.36.</li>
+     <li><b>Miss rate</b> (photos of you that are not shown): <span class="warn">50%</span> of same-person pairs at 0.42, and 30% at 0.36.</li>
+    </ul>
+    <p>Most misses involve very small faces. Counting only faces of at least 32 px, the miss rate falls to 18%. For faces of at least 48 px it is 0%, but there are only 15 such pairs.</p>
+    <p><b>This is not a measure of real accuracy</b>, and we do not claim Google Photos-level accuracy. A real consented set of event photos must be run through <code>EVAL_DIR=… npm run test:eval</code> before the thresholds are finalised.</p>
+   </div>
+   <div>
+    <h3>Raising the threshold trades misses for safety: share of same-person pairs missed</h3>
+    <div class="bars" id="sweep" aria-label="Miss rate by threshold"></div>
+    <p class="note">The bars show the miss rate at each threshold. The marked rows are the live thresholds; the strong threshold, 0.55, falls between the 0.54 and 0.56 rows. The false-match rate is 0.9% (1 of 114 pairs) below 0.36 and 0% from 0.36 upward.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="performance">
+ <div class="in">
+  <h2>7 · Performance: a selfie search finishes in about a sixth of a second on a laptop CPU</h2>
+  <p class="note">All timings were measured, not estimated: Intel i5-8250U laptop, 8 threads, Node 22, Windows, no GPU, on 17 Dec 2026. Production hardware will differ. Figures are p50 / p95.</p>
+  <div class="two">
+   <div>
+    <h3>Selfie search, per step (ms)</h3>
+    <div class="bars">
+     <div class="row"><span>Decode</span><i style="width:4%"></i><em>6 / 15</em></div>
+     <div class="row"><span>Detect face</span><i style="width:51%"></i><em>82 / 101</em></div>
+     <div class="row"><span>Make template</span><i style="width:25%"></i><em>40 / 97</em></div>
+     <div class="row hl"><span>Whole search</span><i style="width:100%"></i><em>159 / 210</em></div>
+    </div>
+    <p class="note">"Whole search" runs from upload to the first results page, inside the server (no network), with 23 indexed faces.</p>
+    <h3>Indexing a new event photo (ms)</h3>
+    <div class="bars">
+     <div class="row"><span>1 face</span><i class="g" style="width:18%"></i><em>157</em></div>
+     <div class="row"><span>3 faces</span><i class="g" style="width:33%"></i><em>272–287</em></div>
+     <div class="row"><span>3000 px, 5 faces</span><i class="g" style="width:100%"></i><em>853</em></div>
+    </div>
+   </div>
+   <div>
+    <h3>Searching the face index (ms)</h3>
+    <div class="bars">
+     <div class="row"><span>1,000 faces</span><i style="width:1%"></i><em>0.5 / 6</em></div>
+     <div class="row"><span>10,000 faces</span><i style="width:10%"></i><em>4.7 / 7</em></div>
+     <div class="row"><span>100,000 faces</span><i style="width:100%"></i><em>47 / 53</em></div>
+    </div>
+    <h3>Encrypted index compared with pgvector, 10,000 faces</h3>
+    <div class="scroll">
+    <table class="stack">
+     <thead><tr><th>Mode</th><th>Startup</th><th>Query p50 / p95</th><th>Recall</th></tr></thead>
+     <tbody>
+      <tr><td>Encrypted (default)</td><td>2.2 s to decrypt and load</td><td>6.8 / 27.7 ms</td><td>Exact</td></tr>
+      <tr><td>pgvector HNSW</td><td>18.3 s index build</td><td>7.0 / 11.9 ms</td><td>97% of exact top 10</td></tr>
+     </tbody>
+    </table>
+    </div>
+    <p>Encrypted mode is the default because it keeps templates encrypted at rest and is exact. pgvector becomes worthwhile beyond a few hundred thousand faces, but only with database-level encryption.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="privacy">
+ <div class="in">
+  <h2>8 · Security and privacy: every mandatory control is built, and most are covered by a test</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Requirement</th><th>How it is met</th><th>Verified by</th></tr></thead>
+   <tbody>
+    <tr><td>Explicit consent, explained</td><td>A plain-language consent screen and an 18+ confirmation, recorded with the policy version</td><td>API test (401 without consent), e2e</td></tr>
+    <tr><td>Children</td><td>Under-18s are blocked and sent to manual browsing</td><td>e2e. <span class="warn">Guardian verification not built</span></td></tr>
+    <tr><td>No automatic capture</td><td>The visitor presses Capture, then "Use this photo"</td><td>Code review, e2e</td></tr>
+    <tr><td>Raw selfies not kept</td><td>Processed in memory, buffer zeroed. Only a short-lived hash is kept to block double-submits</td><td>API test: no selfie files or rows remain</td></tr>
+    <tr><td>Biometrics encrypted, access restricted</td><td>AES-256-GCM per template in the <code>biometric</code> schema, with production roles locked down</td><td>Unit test (tamper detection), <code>db/roles.sql</code></td></tr>
+    <tr><td>Templates never sent to the browser</td><td>Responses carry photo ids and tiers only</td><td>API test scans every response</td></tr>
+    <tr><td>Photo authorisation</td><td>Server-side check on every image and ZIP request; 404 for photos the visitor may not see</td><td>API tests: other visitors, private albums, guessed ids</td></tr>
+    <tr><td>Deletion</td><td>The visitor can delete a search or withdraw consent. An admin can delete face data at any scope</td><td>API tests</td></tr>
+    <tr><td>Retention</td><td>Searches expire after 24 h and face templates after 365 days (both configurable), purged every 10 min</td><td>API test</td></tr>
+    <tr><td>Rate limits</td><td>Per 15 minutes: 6 searches, 20 consents and 10 ZIPs per hashed IP</td><td>API test</td></tr>
+    <tr><td>Cookies and headers</td><td>HttpOnly, SameSite and Secure cookies with hashed tokens; same-origin check; camera allowed only on this site; API not indexed</td><td>Production smoke test</td></tr>
+    <tr><td>No training on visitors</td><td>No training code exists, and templates are not exported</td><td>Code review</td></tr>
+    <tr><td>Dependencies</td><td>sharp upgraded to clear libvips advisories</td><td><code>npm audit</code>: 0 vulnerabilities</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="screens">
+ <div class="in">
+  <h2>9 · Screenshots from the real build</h2>
+  <p class="note">These were captured by the end-to-end run. The people shown are the AI-generated faces from the design mockups.</p>
+  <div class="shots">
+   <figure><img src="screenshots/p2-01-find-intro.jpg" alt="Find my photos intro" loading="lazy"><figcaption>Find my photos, intro and how it works</figcaption></figure>
+   <figure><img src="screenshots/p2-02-consent.jpg" alt="Consent step" loading="lazy"><figcaption>Consent with 18+ confirmation</figcaption></figure>
+   <figure><img src="screenshots/p2-03-camera-live-guidance.jpg" alt="Camera with live guidance" loading="lazy"><figcaption>Camera with live, on-device guidance</figcaption></figure>
+   <figure><img src="screenshots/p2-04-processing.jpg" alt="Processing stages" loading="lazy"><figcaption>Search progress by stage</figcaption></figure>
+   <figure><img src="screenshots/p2-06-lightbox.jpg" alt="Full-screen preview" loading="lazy"><figcaption>Full-screen preview and download</figcaption></figure>
+   <figure><img src="screenshots/p2-07-gallery-browse.jpg" alt="Manual gallery browsing" loading="lazy"><figcaption>Manual browsing, no face search needed</figcaption></figure>
+   <figure><img src="screenshots/p2-08-camera-denied.jpg" alt="Camera blocked" loading="lazy"><figcaption>Camera blocked: guidance and upload fallback</figcaption></figure>
+   <figure><img src="screenshots/p2-09-no-face-retake.jpg" alt="No face found" loading="lazy"><figcaption>No face found: retake prompt</figcaption></figure>
+   <figure><img src="screenshots/p2-12-admin-face-search.jpg" alt="Admin face search dashboard" loading="lazy"><figcaption>Admin: indexing, queue, activity, biometric deletion</figcaption></figure>
+   <figure class="tall"><img src="screenshots/p2-10-mobile-camera.jpg" alt="Mobile camera" loading="lazy"><figcaption>Mobile camera</figcaption></figure>
+   <figure class="tall"><img src="screenshots/p2-11-mobile-results.jpg" alt="Mobile results" loading="lazy"><figcaption>Mobile results</figcaption></figure>
+   <figure class="tall"><img src="screenshots/p1-06-mobile-hero.jpg" alt="Phase 1 mobile hero" loading="lazy"><figcaption>Phase 1 on mobile, unchanged</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="limits">
+ <div class="in">
+  <h2>10 · Limitations and open items</h2>
+  <ul class="lim">
+   <li><b>Accuracy is unproven on real faces.</b> The evaluation used 26 synthetic, mostly small faces. Thresholds must be tuned on a consented, labelled AJM dataset. Expect lower accuracy for small faces in large group shots, profile views, heavy shadow, masks and sunglasses.</li>
+   <li><b>Children in event photos.</b> Under-18 visitors cannot search. However, the indexer cannot reliably tell a child's face from an adult's, so children who appear in uploaded event photos still have templates made. Options:
+    <ul>
+     <li>Mark albums with children as "no face search" (the switch already exists).</li>
+     <li>Add a guardian-verified consent flow, which is not built.</li>
+    </ul>
+    Legal advice is needed.</li>
+   <li><b>Licensing.</b> The model licences (MIT and Apache-2.0) allow commercial use. The provenance of SFace's training data is not verified, and biometric law (for example GDPR Article 9, Illinois BIPA, India's DPDP Act) depends on jurisdiction. Get a review before launch.</li>
+   <li><b>Scale.</b> The app currently runs as one process: the job worker, rate limiter and face index live in memory. Running several servers needs:
+    <ul>
+     <li>a shared rate limiter (Redis)</li>
+     <li>a single worker</li>
+     <li>pgvector or a dedicated vector service beyond about 500k faces</li>
+    </ul>
+    The embedded PGlite database is for development only. Production should use PostgreSQL.</li>
+   <li><b>Browser download size.</b> The on-device camera guidance loads about 15 MB of WebAssembly once (then cached). On slow phones it falls back to basic guidance, and the search still works.</li>
+   <li><b>Admin.</b> Only the "Face search" admin view is live. The other admin views still show Phase 1 sample data until Phase 4 (CRM). Admin login is a single shared password.</li>
+   <li><b>Content.</b> The demo event (on by default in development) must be turned off with <code>AJM_DEMO_SEED=0</code>. The Phase 1 stock photos of real people should be replaced with AJM's own.</li>
+   <li><b>Not started, by design:</b> Google Drive sync and bulk ingestion (Phase 3) and the CRM (Phase 4).</li>
+  </ul>
+  <h3>How to run it</h3>
+  <p>Run <code>npm install</code>, then <code>npm run setup</code>. Setup downloads the models and creates <code>.env.local</code> with random secrets. Then run <code>npm run dev</code> and open <code>/find</code>, or open <code>/admin</code> and go to <b>Face search</b>. <code>npm test</code> runs the full suite.</p>
+ </div>
+</section>
+
+<footer class="band alt"><div class="in">Prepared for Agni Jwala Ministries. Phase 2 needs your review and acceptance before Phase 3 begins. Technical reference: <code>docs/PHASE2.md</code>.</div></footer>
+
+<script>
+{
+ const sweep=[[.26,.038],[.30,.12],[.34,.255],[.36,.299,'possible'],[.40,.429],[.42,.5,'likely'],[.46,.598],[.50,.668],[.54,.745],[.56,.793],[.60,.842],[.70,.967]];
+ document.getElementById('sweep').innerHTML=sweep.map(([t,f,l])=>`<div class="row${l?' hl':''}"><span>${t.toFixed(2)}${l?' · '+l:''}</span><i class="${l?'':'g'}" style="width:${f*100}%"></i><em>${Math.round(f*100)}%</em></div>`).join('');
+}
+</script>
+</body>
+</html>

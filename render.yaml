@@ -1,0 +1,78 @@
+# Render Blueprint: the website + API + background worker (one web service) and its MySQL database.
+# New → Blueprint → pick this repository. Render asks for the values marked sync: false.
+# See docs/DEPLOY-RENDER.md.
+services:
+  - type: web
+    name: ajm-photos
+    runtime: node
+    plan: standard            # 2 GB RAM: face detection, image processing and Next.js together. starter (512 MB) is too small.
+    region: singapore
+    buildCommand: npm ci --include=dev && node scripts/setup.mjs --models && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: photos
+      mountPath: /var/data    # photos, previews and thumbnails. Survives deploys and restarts.
+      sizeGB: 20
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: AJM_DATA_DIR
+        value: /var/data
+      - key: STORAGE_DIR
+        value: /var/data/storage
+      # Encryption keys and session secret: created once by Render. Never change them afterwards:
+      # a new BIOMETRIC_KEY makes every stored face template unreadable, a new INTEGRATION_KEY drops the Google connection.
+      - key: BIOMETRIC_KEY
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: INTEGRATION_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD     # the team dashboard password: you type it in when creating the Blueprint
+        sync: false
+      - key: PUBLIC_BASE_URL    # optional: your own domain, e.g. https://photos.agnijwala.org (default: the onrender.com address)
+        sync: false
+      # Database: the private MySQL service below
+      - key: DB_HOST
+        fromService:
+          type: pserv
+          name: ajm-mysql
+          property: host
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: ajm
+      - key: DB_USER
+        value: ajm_app
+      - key: DB_PASSWORD
+        fromService:
+          type: pserv
+          name: ajm-mysql
+          envVarKey: MYSQL_PASSWORD
+      - key: DB_SSL
+        value: require          # encrypted; MySQL's own certificate on Render's private network
+
+  - type: pserv
+    name: ajm-mysql
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./deploy/mysql/Dockerfile
+    dockerContext: ./deploy/mysql
+    disk:
+      name: mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_DATABASE
+        value: ajm
+      - key: MYSQL_USER
+        value: ajm_app
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true

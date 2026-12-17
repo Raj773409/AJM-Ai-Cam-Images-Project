@@ -1,0 +1,34 @@
+export type FakeFile = { id: string; name: string; mimeType: string; parents: string[]; trashed: boolean; bytes?: Buffer; size?: string; md5Checksum?: string; hidden?: boolean; shared?: boolean };
+export type FakeGoogle = {
+  url: string;
+  state: {
+    clients: Map<string, { secret: string; redirectUris: Set<string> }>;
+    files: Map<string, FakeFile>;
+    refresh: Map<string, { clientId: string; scopes: string[]; revoked: boolean }>;
+    access: Map<string, { expiresAt: number; scopes: string[]; refresh: string }>;
+    user: { emailAddress: string; displayName: string };
+    consent: "allow" | "deny";
+    grantScopes: string[] | null;
+    accessTtl: number;
+    faults: { downloadFail: Map<string, { times: number; status: number }>; quota: boolean; daily: boolean; apiDisabled: boolean; slowMs: number };
+    requests: { method: string; path: string }[];
+  };
+  addClient(clientId: string, secret: string, redirectUris: string[]): void;
+  addFolder(name: string, parent?: string): string;
+  addFile(name: string, parent: string, bytes: Buffer, mimeType?: string, meta?: Record<string, unknown>): string;
+  updateFile(id: string, bytes: Buffer): void;
+  rename(id: string, name: string): void;
+  move(id: string, parent: string): void;
+  trash(id: string): void;
+  untrash(id: string): void;
+  deleteForever(id: string): void;
+  deleteSilently(id: string): void;
+  hide(id: string): void;
+  failDownloads(id: string, times: number, status?: number): void;
+  expireAccessTokens(): void;
+  revokeAll(): void;
+  countRequests(pred: (r: { method: string; path: string }) => boolean): number;
+  listen(port?: number): Promise<string>;
+  close(): Promise<void>;
+};
+export function createFakeGoogle(): FakeGoogle;

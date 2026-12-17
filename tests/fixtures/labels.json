@@ -1,0 +1,60 @@
+{
+  "selfie-a.jpg": [
+    "A"
+  ],
+  "selfie-b.jpg": [
+    "B"
+  ],
+  "events/a-lightbox.jpg": [
+    "A"
+  ],
+  "events/a-santa.jpg": [
+    "A"
+  ],
+  "events/a-01.jpg": [
+    "A"
+  ],
+  "events/a-02.jpg": [
+    "A"
+  ],
+  "events/a-03.jpg": [
+    "A"
+  ],
+  "events/a-04.jpg": [
+    "A"
+  ],
+  "events/a-05.jpg": [
+    "A"
+  ],
+  "events/a-06.jpg": [
+    "A"
+  ],
+  "events/a-07.jpg": [
+    "A"
+  ],
+  "events/a-08.jpg": [
+    "A"
+  ],
+  "events/b-01.jpg": [
+    "B"
+  ],
+  "events/b-02.jpg": [
+    "B",
+    "B",
+    "B"
+  ],
+  "events/b-03.jpg": [
+    "B",
+    "B",
+    "B"
+  ],
+  "events/b-04.jpg": [
+    "B"
+  ],
+  "events/b-05.jpg": [
+    "B"
+  ],
+  "events/n-cross.jpg": [],
+  "events/n-m-tree.jpg": [],
+  "events/n-m-lights.jpg": []
+}

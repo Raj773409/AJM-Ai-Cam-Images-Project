@@ -1,0 +1,3 @@
+{
+  "/api/admin/integrations/google/[[...path]]/route": "app/api/admin/integrations/google/[[...path]]/route.js"
+}

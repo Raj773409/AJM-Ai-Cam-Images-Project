@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJM Phase 3 report</title>
+<meta name="claude:search" content="Completion report for Phase 3 of the AJM church photo site: Google Drive integration with admin-managed OAuth credentials, automatic photo import, sync monitoring, photo management and face indexing. Covers architecture, Google Cloud setup, database changes, workers, API, test and performance results, security checks, screenshots and limitations. Ivory and burgundy pages with screenshots, bar charts and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7f0,#120d14);--panel:light-dark(#f4ecdf,#1d1520);--ink:light-dark(#1c1a1f,#f3ece2);--soft:light-dark(#5e5559,#bfb3b0);
+--wine:light-dark(#7a1630,#e07a92);--wineb:#7a1630;--gold:light-dark(#9a7330,#d9b673);--line:light-dark(#e9dcc8,#33283a);--ok:light-dark(#2f6b3c,#7cc48d);--warn:light-dark(#9a5b00,#f0b45a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:24px;margin-top:1.4em}
+p,li{max-width:70ch}p{margin:0 0 1em}a{color:var(--wine)}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.top{background:var(--wineb);color:#fbf4ea}
+.top h1{color:#fff}.top a{color:#f5d9a0}
+.meta{color:#ecd3a0;font-size:15px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero figure{margin:0}.hero img{border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.35);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.hero figcaption{font-size:13px;color:#ecd3a0;margin-top:8px}
+.lead{font-size:18px}
+.todo{background:rgba(255,255,255,.08);border-radius:12px;padding:16px 20px;margin-top:18px}
+.todo b{color:#f5d9a0}.todo ol{margin:.4em 0 0;padding-left:1.2em}.todo li{margin:.25em 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px;background:var(--line);border-block:1px solid var(--line)}
+.figs div{background:var(--bg);padding:20px clamp(14px,2vw,24px)}
+.figs b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;line-height:1;color:var(--wine)}
+.figs span{font-size:14px;color:var(--soft)}
+nav.scroll{display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:600}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);outline:2px solid var(--gold)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(18px,3vw,40px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:.6em 0 1.4em}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+td:first-child{font-weight:600}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.alt code{background:var(--bg)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:1em 0;list-style:none}
+.flow li{flex:1 1 140px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px}
+.flow li b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;color:var(--wine)}
+.bars{margin:1em 0 1.6em}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin:5px 0}
+.row i{display:block;height:14px;border-radius:3px;background:var(--wine)}
+.row i.g{background:var(--gold)}
+.row em{font-style:normal;color:var(--soft);text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft)}
+.ok{color:var(--ok);font-weight:700}.warn{color:var(--warn);font-weight:700}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.shots figure{margin:0}.shots img{border-radius:10px;border:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top;width:100%}
+.shots .tall img{aspect-ratio:auto;max-height:460px;width:auto;margin:0 auto}
+.shots figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.lim li{margin:.5em 0}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.row{grid-template-columns:7em minmax(0,1fr) 5.6em}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-weight:500}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+ <div class="in hero">
+  <div>
+   <div class="meta">Agni Jwala Ministries photo site · Phase 3 completion report · 17 December 2026</div>
+   <h1>Google Drive sync is built and passes every test, but it still needs one run against AJM's real Google account</h1>
+   <p class="lead">The team can now do all of this from the dashboard:</p>
+   <ul>
+    <li>save AJM's Google Cloud OAuth client</li>
+    <li>connect a Google account</li>
+    <li>map Drive event folders to albums</li>
+    <li>let new photos flow in by themselves: checked, deduplicated, kept as unchanged originals, indexed by the Phase 2 face search and published</li>
+   </ul>
+   <p>Every check below was actually run, but against a <b>local stand-in for Google</b> that speaks the same OAuth and Drive API. The real Google side can only be proven with AJM's own OAuth client.</p>
+   <div class="todo"><b>Before Phase 3 can be accepted, AJM needs to:</b>
+    <ol>
+     <li>Create the Google Cloud OAuth client (section 2) and run the eight-step go-live checklist in section 10 with it.</li>
+     <li>Decide how to clear Google's rules for the <code>drive.readonly</code> scope. Either make the app <i>Internal</i> to a Google Workspace, or apply for Google's verification. In <i>Testing</i> mode the connection lapses every 7 days.</li>
+     <li>Decide whether downloaded originals may keep the camera's GPS data (limitation 6).</li>
+     <li>Provide production hosting with HTTPS, and set <code>INTEGRATION_KEY</code>.</li>
+     <li>Review and accept Phase 3. Phase 4 (CRM) has not been started.</li>
+    </ol>
+   </div>
+  </div>
+  <figure>
+   <img src="screenshots/p3-09-drive-connected.jpg" alt="Google Drive integration screen showing Connected status, account, root folder, last sync, action buttons and a connection test with seven green checks">
+   <figcaption>Integrations → Google Drive after a real OAuth round trip with the local stand-in. Every connection check passed.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<section class="figs" aria-label="Key figures">
+ <div><b>112 / 112</b><span>automated tests passed: unit, API, Drive integration, restart, face evaluation and performance</span></div>
+ <div><b>42 / 42</b><span>end-to-end browser checks passed through the real admin UI, with no page errors</span></div>
+ <div><b>97</b><span>photos imported per minute with 4 parallel imports (1.6 MB photos, laptop CPU)</span></div>
+ <div><b>1</b><span>Drive API call for a change check when nothing is new (Changes API, no rescanning)</span></div>
+ <div><b>0</b><span>secrets or tokens found in any API response, page, log or plain database column</span></div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#architecture">1 Architecture</a><a href="#oauth">2 Google setup</a><a href="#db">3 Database</a><a href="#workers">4 Workers</a><a href="#api">5 API</a><a href="#screens">6 Admin screens</a><a href="#tests">7 Tests</a><a href="#performance">8 Performance</a><a href="#security">9 Security</a><a href="#limits">10 Limitations and checklist</a>
+</nav>
+
+<section class="band" id="architecture">
+ <div class="in">
+  <h2>1 · Architecture: Drive sync plugs into the existing app, and photos go through the Phase 2 face engine unchanged</h2>
+  <div class="two">
+   <div>
+    <p>Phase 3 adds one module group (<code>lib/server/drive/*</code>), one Google client (<code>lib/server/google/client.ts</code>) and one route (<code>/api/admin/integrations/google/*</code>) to the same Next.js service.</p>
+    <p>The job worker now has two lanes:</p>
+    <ul>
+     <li><b>cpu lane:</b> selfie searches and face indexing, one at a time, as before.</li>
+     <li><b>io lane:</b> Drive discovery (one at a time) and photo imports (in parallel, up to the "Parallel imports" setting).</li>
+    </ul>
+    <p>A scheduler checks every 30 seconds whether a change check or a full reconcile is due.</p>
+    <p><b>Reused, not rebuilt:</b></p>
+    <ul>
+     <li>Imported photos become ordinary photos and are queued with the existing Phase 2 indexer. There is no second face system.</li>
+     <li>The storage layer gained one file per photo: the <b>original, byte-for-byte</b>.</li>
+     <li>The gallery, face search, downloads and ZIP now respect a new <i>published</i> flag.</li>
+    </ul>
+    <p class="note">Phase 1 (the website) was not rebuilt, and the Phase 2 matching engine was not changed. The public gallery gained an event filter, and photo downloads now serve the original file.</p>
+   </div>
+   <ol class="flow" aria-label="Photo pipeline">
+    <li><b>Discover</b>Changes API, or full reconcile</li>
+    <li><b>Validate</b>type, size, skip-folders</li>
+    <li><b>Download</b>streamed, md5 verified</li>
+    <li><b>Process</b>decode check, original kept, previews made</li>
+    <li><b>Metadata</b>size, capture time, format (no GPS)</li>
+    <li><b>Index faces</b>Phase 2 YuNet + SFace</li>
+    <li><b>Publish</b>automatic, or after review</li>
+   </ol>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="oauth">
+ <div class="in">
+  <h2>2 · Google setup: AJM's own OAuth client, entered in the dashboard and never shown again</h2>
+  <div class="two">
+   <div>
+    <ol>
+     <li>In Google Cloud Console, enable the <b>Google Drive API</b>.</li>
+     <li>In Google Auth Platform, set the app name, then choose the audience:
+      <ul>
+       <li><b>Internal</b> (Google Workspace): no verification needed, and tokens don't expire.</li>
+       <li><b>External</b>: add test users. Tokens expire after 7 days in Testing mode, and production use needs Google's verification for the restricted scope.</li>
+      </ul>
+     </li>
+     <li>Add the scope <code>drive.readonly</code>. Add <code>drive.file</code> only if AJM should create event folders.</li>
+     <li>Create an OAuth client of type <b>Web application</b>, with the redirect URI shown on the API Credentials screen: <code>https://&lt;your-domain&gt;/api/admin/integrations/google/callback</code>.</li>
+     <li>Paste the Client ID and Client Secret in the dashboard, then Save → Test credentials → Connect Google Drive → Select Drive folder.</li>
+    </ol>
+    <p><b>Why read-only Drive access:</b> photographers upload to existing shared folders. The narrower <code>drive.file</code> scope cannot read those folders. AJM never edits, moves or deletes anything in Drive.</p>
+   </div>
+   <div>
+    <h3>What each status message means</h3>
+    <p>Test connection runs real calls, one per row, and reports each result separately:</p>
+    <table class="stack">
+     <thead><tr><th>Message</th><th>When it appears</th></tr></thead>
+     <tbody>
+      <tr><td>Connected successfully</td><td>Refresh token works and the Drive API answered as the signed-in account</td></tr>
+      <tr><td>Invalid Client ID</td><td>Google does not know the Client ID</td></tr>
+      <tr><td>Invalid Client Secret</td><td>Google rejected the secret for that Client ID</td></tr>
+      <tr><td>Redirect URI mismatch</td><td>Shown by Google at sign-in. The test also warns when the saved URI differs from this site's callback</td></tr>
+      <tr><td>Authorization required</td><td>Credentials are fine but no account is connected yet</td></tr>
+      <tr><td>Access revoked</td><td>The account removed AJM's access, or the token expired</td></tr>
+      <tr><td>Folder inaccessible</td><td>Root or event folder deleted, binned or no longer shared</td></tr>
+      <tr><td>API quota exceeded</td><td>Google returned a quota or rate-limit error</td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="db">
+ <div class="in">
+  <h2>3 · Database: one additive migration keeps all existing data, with secrets in a locked schema</h2>
+  <p><code>db/migrations/002_drive.sql</code> runs automatically at start-up. It only adds tables and columns, and every new column has a default.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Brief's entity</th><th>Implemented as</th><th>Key rule</th></tr></thead>
+   <tbody>
+    <tr><td>drive_connections</td><td><code>drive_connections</code></td><td>One live connection; connected, needs_reauth or disconnected</td></tr>
+    <tr><td>(credentials, tokens)</td><td><code>secure.integration_credentials</code>, <code>secure.drive_tokens</code>, <code>secure.oauth_states</code></td><td>Secret, tokens and PKCE verifier encrypted with AES-256-GCM. The <code>secure</code> schema is hidden from the read-only role</td></tr>
+    <tr><td>drive_folders</td><td><code>drive_folders</code></td><td>Unique per connection and Drive folder; maps a folder to an album</td></tr>
+    <tr><td>drive_sync_cursors</td><td><code>drive_sync_cursors</code></td><td>Changes API page token, saved after every page</td></tr>
+    <tr><td>drive_sync_jobs</td><td><code>drive_sync_jobs</code></td><td>One row per run, with counts, API calls and duration</td></tr>
+    <tr><td>photo_assets</td><td><code>photos</code> (extended) + <code>drive_files</code></td><td>Unique per connection and Drive file; status, stage, md5, attempts and error</td></tr>
+    <tr><td>photo_variants</td><td>files: original, full.jpg, preview.webp, thumb.webp</td><td>The original is never modified</td></tr>
+    <tr><td>photo_processing_jobs</td><td><code>jobs</code> + stage, lane, dedupe_key</td><td>Unique while queued or running, so a file is never queued twice</td></tr>
+    <tr><td>photo_metadata</td><td><code>photos.metadata</code>, <code>taken_at</code>, <code>drive_files.drive_meta</code></td><td>No location data copied</td></tr>
+    <tr><td>photo_indexing_status</td><td><code>photos.status</code>, <code>face_count</code>, <code>indexed_at</code></td><td>Phase 2 columns, reused</td></tr>
+    <tr><td>photo_sync_logs</td><td><code>photo_sync_logs</code></td><td>Structured events; never secrets</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="workers">
+ <div class="in">
+  <h2>4 · Workers: incremental sync, safe deletions, retries and restart recovery</h2>
+  <div class="two">
+   <div>
+    <ul>
+     <li><b>No rescanning on every request.</b> The Changes API returns only what changed since the saved position. A full reconcile runs on a schedule (default every 6 hours), or on demand.</li>
+     <li><b>Duplicates:</b> a file whose md5 matches an imported photo is marked duplicate without being downloaded. Identical bytes are caught again after download.</li>
+     <li><b>Edits and moves:</b> a changed file is re-imported into the same photo, and its old faces are removed first. A move between mapped folders moves the photo between albums.</li>
+     <li><b>Deletions:</b> a file binned or deleted in Drive removes the photo, or archives it if the settings say so, and <b>always removes its face data</b>. A remaining duplicate copy then takes its place. A photo deleted by an admin is never re-imported.</li>
+     <li><b>Safety:</b> a folder that cannot be read is reported and never treated as empty, so losing access does not delete photos.</li>
+    </ul>
+   </div>
+   <div>
+    <ul>
+     <li><b>Retries:</b> exponential backoff, and Google's Retry-After is honoured. After the configured attempts the file goes to <i>Needs attention</i> (the dead-letter list), where it can be retried one at a time or all at once.</li>
+     <li><b>Token problems:</b> an expired access token is refreshed automatically. A revoked grant sets the connection to "Reconnect" and stops syncing, keeping all data.</li>
+     <li><b>Restart recovery:</b> tested by closing the server in the middle of an import on a real on-disk database. After restart every file finished, none was imported twice, and the change position survived.</li>
+     <li><b>Concurrency:</b> one discovery at a time; 1–8 parallel imports; face indexing in the single CPU lane.</li>
+     <li><b>Structured logs:</b> every step is written to <code>photo_sync_logs</code> (shown under Connection logs), and errors also go to the server log as JSON lines.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="api">
+ <div class="in">
+  <h2>5 · API: every route needs the team session, and none returns a secret</h2>
+  <p>All under <code>/api/admin/integrations/google</code>. State changes also need a same-origin request, and every action is written to the audit log. The full list, with request bodies, is in <code>docs/PHASE3.md</code>.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Route</th><th>Purpose</th></tr></thead>
+   <tbody>
+    <tr><td><code>GET /</code></td><td>Status: masked credentials, connection, stats, last sync, queue, settings</td></tr>
+    <tr><td><code>PUT · DELETE /credentials</code>, <code>POST /credentials/test</code></td><td>Save, update or clear the OAuth client; real test against Google</td></tr>
+    <tr><td><code>POST /connect</code>, <code>GET /callback</code></td><td>OAuth with PKCE and single-use state; Google redirects back to the dashboard</td></tr>
+    <tr><td><code>POST /test · /refresh · /disconnect</code></td><td>Connection test, forced refresh, revoke and disconnect (photos kept)</td></tr>
+    <tr><td><code>GET /folders</code>, <code>GET /folders/inspect</code>, <code>PUT /root</code></td><td>Folder browser and search, access check, root folder</td></tr>
+    <tr><td><code>GET · POST /mappings</code>, <code>POST /mappings/auto</code>, <code>PATCH · DELETE /mappings/:id</code>, <code>POST /structure</code></td><td>Event folder manager</td></tr>
+    <tr><td><code>GET · POST /sync</code>, <code>POST /files/retry</code></td><td>Sync monitor, start a sync, retry failures</td></tr>
+    <tr><td><code>GET · PUT /settings</code>, <code>GET /logs</code></td><td>Synchronization settings; sync log and audit trail</td></tr>
+    <tr><td><code>GET · PATCH /api/admin/photos</code></td><td>Photo management: filters, pages, bulk publish, hide, archive, restore, re-index, exclude, delete</td></tr>
+    <tr><td><code>GET /api/gallery?event=</code>, <code>GET /api/photos/:id/original</code></td><td>Public gallery event filter; original download, only for visitors allowed to see the photo</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="screens">
+ <div class="in">
+  <h2>6 · Admin screens: captured during the end-to-end run, all on live data</h2>
+  <p>The sidebar has the main views and the new <b>Integrations</b> group, in the AJM ivory, burgundy and gold. Only the two <i>Phase 4 preview</i> views still show labelled sample rows. The yellow "Test mode" notice appears because this run used the local Google stand-in.</p>
+  <div class="shots">
+   <figure><img src="screenshots/p3-04-credentials-saved.jpg" alt="API credentials form with masked client ID and secret and Google Cloud setup steps" loading="lazy"><figcaption>API credentials: secret masked, "Invalid Client Secret" proven first, then accepted</figcaption></figure>
+   <figure><img src="screenshots/p3-06-folder-picker.jpg" alt="Folder picker dialog browsing My Drive with the AJM Drive folder selected" loading="lazy"><figcaption>Folder picker with My Drive, Shared with me, Shared drives and search</figcaption></figure>
+   <figure><img src="screenshots/p3-08-event-folders.jpg" alt="Event folder manager table with three mapped Drive folders" loading="lazy"><figcaption>A · Event folder manager: auto-mapped and manual folders</figcaption></figure>
+   <figure><img src="screenshots/p3-10-sync-monitor.jpg" alt="Synchronization monitor with pipeline stages, runs, failures and recent files" loading="lazy"><figcaption>B · Sync monitor: stages, runs, Needs attention, per-file status</figcaption></figure>
+   <figure><img src="screenshots/p3-11-photos.jpg" alt="Photo management grid filtered to Google Drive photos" loading="lazy"><figcaption>C · Photo management: filters, bulk actions, index status</figcaption></figure>
+   <figure><img src="screenshots/p3-12-photo-detail.jpg" alt="Photo detail dialog with original size, source and actions" loading="lazy"><figcaption>Photo detail: original kept, hide, archive, re-index, delete</figcaption></figure>
+   <figure><img src="screenshots/p3-13-ai-indexing.jpg" alt="AI indexing screen with face counts and album controls" loading="lazy"><figcaption>D · AI indexing (Phase 2 controls, now including Drive photos)</figcaption></figure>
+   <figure><img src="screenshots/p3-14-connection-logs.jpg" alt="Connection logs with sync events and admin actions" loading="lazy"><figcaption>Connection logs: sync events and audit trail</figcaption></figure>
+   <figure><img src="screenshots/p3-15-sync-settings.jpg" alt="Synchronization settings list with switches and number fields" loading="lazy"><figcaption>Sync settings: auto sync, interval, parallel imports, retries, publishing</figcaption></figure>
+   <figure><img src="screenshots/p3-16-overview-live.jpg" alt="Dashboard overview with live photo, event, download and search figures" loading="lazy"><figcaption>Overview, now from the backend (the old sample figures are gone)</figcaption></figure>
+   <figure><img src="screenshots/p3-18-access-revoked.jpg" alt="Google Drive screen showing Needs attention after access was revoked" loading="lazy"><figcaption>Access revoked: sync stops, data kept, one-click reconnect</figcaption></figure>
+   <figure><img src="screenshots/p3-17-public-gallery.jpg" alt="Public gallery filtered to Carol Night 2026" loading="lazy"><figcaption>E · Public gallery with the new event filter</figcaption></figure>
+   <figure class="tall"><img src="screenshots/p3-19-mobile-drive.jpg" alt="Google Drive screen on a phone" loading="lazy"><figcaption>Phone layout</figcaption></figure>
+  </div>
+  <p class="note">The test Drive held the synthetic face-test photos plus the openly licensed stock images already used on the website. <b>The AJM event photos supplied with the brief were not used</b> in tests, fixtures or screenshots: they show real people, including children, and no consent for test use was given.</p>
+ </div>
+</section>
+
+<section class="band" id="tests">
+ <div class="in">
+  <h2>7 · Tests: everything listed was executed, and nothing is reported from expectation</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Suite</th><th>Result</th><th>Covers</th></tr></thead>
+   <tbody>
+    <tr><td>Drive integration (<code>tests/drive.test.ts</code>)</td><td class="ok">50 / 50</td><td>OAuth with PKCE, state, denied consent, wrong scope, wrong ID or secret, redirect mismatch; folder browse and search; mappings and skip-folders; first sync; originals byte-identical; thumbnails; metadata without location; face indexing and visitor search; duplicates by checksum; edits; moves; trash; silent deletion; retries and dead letter; token expiry; quota; inaccessible folder; revoked access; reconnect; settings; logs; disconnect; no secret leaks</td></tr>
+    <tr><td>Restart recovery (<code>tests/drive-restart.test.ts</code>)</td><td class="ok">1 / 1</td><td>Server closed mid-import on an on-disk database; all files finish once; change position kept</td></tr>
+    <tr><td>Drive performance (<code>tests/drive-perf.test.ts</code>)</td><td class="ok">3 / 3</td><td>Throughput at 1, 2 and 4 parallel imports; change-check cost; end to end with face indexing</td></tr>
+    <tr><td>Phase 1–2 regression (unit, API, face evaluation, performance)</td><td class="ok">58 / 58</td><td>All earlier tests still pass. One was updated on purpose: the <code>original</code> variant now exists (public photos only)</td></tr>
+    <tr><td><b>All automated tests</b> (<code>npm test</code>)</td><td class="ok">112 / 112</td><td>Run in full on 17 December 2026</td></tr>
+    <tr><td>Browser end to end (<code>tests/e2e/p3-e2e.mjs</code>)</td><td class="ok">42 / 42</td><td>Real admin UI in Chrome: sign-in, credential validation, wrong secret, masked values, OAuth round trip, folder picker and search, auto-map, manual map, skip-folder refusal, 26 files discovered (22 imported, 2 duplicates, 1 unsupported HEIC, 1 damaged JPEG), connection test, monitor, Changes API import, photo filter and hide, logs, settings validation, public event filter, original download rules, revoked access, reconnect keeps mappings, disconnect keeps photos, no browser errors</td></tr>
+    <tr><td>Type check and production build</td><td class="ok">Pass</td><td><code>npx tsc --noEmit</code>; <code>npm run build</code> (every page and API route compiled)</td></tr>
+   </tbody>
+  </table>
+  </div>
+  <p class="note">Results are saved in <code>tests/results/</code> (<code>e2e-phase3.json</code>, <code>drive-performance.json</code>). Not tested: the real Google endpoints, which need AJM's OAuth client (section 10).</p>
+ </div>
+</section>
+
+<section class="band alt" id="performance">
+ <div class="in">
+  <h2>8 · Performance: four parallel imports bring in about 100 photos a minute on a laptop CPU</h2>
+  <div class="two">
+   <div>
+    <h3>Seconds to import 60 photos (1.6 MB, 2400×1600)</h3>
+    <div class="bars" role="img" aria-label="Import time: 91.4 seconds with 1 import at a time, 66.1 with 2, 37.1 with 4">
+     <div class="row"><span>1 at a time</span><i style="width:100%"></i><em>91.4 s · 39/min</em></div>
+     <div class="row"><span>2 in parallel</span><i style="width:72.3%"></i><em>66.1 s · 54/min</em></div>
+     <div class="row"><span>4 in parallel</span><i style="width:40.6%"></i><em>37.1 s · 97/min</em></div>
+    </div>
+    <p class="note">Run saved in <code>tests/results/drive-performance.json</code>; an earlier run on the same laptop measured 81.7 s, 44.8 s and 34.2 s, so treat these as a range. Intel i5-8250U, 8 threads, 12 GB, embedded database. The Google stand-in added 30 ms to every Drive request. Real Google adds network latency, bandwidth limits and per-user quotas, so expect slower imports in production. One finding was fixed during this work: the internal JPEG copy now uses plain libjpeg instead of mozjpeg, which made it about 15 times faster for files about 6% larger.</p>
+   </div>
+   <div>
+    <h3>Drive API calls per check (61 photos in Drive)</h3>
+    <div class="bars" role="img" aria-label="API calls: 1 for a change check with nothing new, 1 for a change check with one new photo, 6 for a full reconcile">
+     <div class="row"><span>Nothing new</span><i class="g" style="width:16.7%"></i><em>1 call</em></div>
+     <div class="row"><span>One new photo</span><i class="g" style="width:16.7%"></i><em>1 call</em></div>
+     <div class="row"><span>Full reconcile</span><i style="width:100%"></i><em>6 calls</em></div>
+    </div>
+    <ul>
+     <li><b>Discovery:</b> 60 files in 3 folders, listed in 0.6 s.</li>
+     <li><b>New photo:</b> live in the gallery 1.3 to 2.7 s after a change check.</li>
+     <li><b>End to end with face indexing:</b> 0.42 to 0.55 s per photo for the small test photos.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="security">
+ <div class="in">
+  <h2>9 · Security: credentials and tokens never leave the server unencrypted</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Requirement</th><th>How it is met</th><th>Verified by</th></tr></thead>
+   <tbody>
+    <tr><td>Encrypted credentials</td><td>Client secret, refresh and access tokens, and PKCE verifier stored with AES-256-GCM, with per-purpose associated data; <code>INTEGRATION_KEY</code></td><td>Test reads the raw tables and finds no plaintext</td></tr>
+    <tr><td>Never exposed to the browser</td><td>APIs return a masked ID and the secret's last four characters only. Tokens stay server-side</td><td>Test scans every API response, log row and audit row; browser run checks the page HTML</td></tr>
+    <tr><td>OAuth hardening</td><td>PKCE S256; hashed, single-use state with a 10-minute lifetime; callback requires the admin session; a grant without read access is revoked</td><td>Forged-state, reused-state, denied-consent and wrong-scope tests</td></tr>
+    <tr><td>Least privilege</td><td><code>drive.readonly</code>; <code>drive.file</code> only when folder creation is asked for</td><td>Connect-URL scope test</td></tr>
+    <tr><td>IDOR and path traversal</td><td>Every route requires the admin session; IDs are validated; files are addressed by UUID only; visitors get originals only for photos they may see</td><td>401 without session; hidden-photo original returns 404 in the browser run</td></tr>
+    <tr><td>Face data follows the photo</td><td>Deleting a photo, a deletion in Drive or disconnecting a folder with "delete photos" removes its face templates and search results</td><td>Trash and delete tests check face rows</td></tr>
+    <tr><td>Audit</td><td>Every integration action is logged, with its target and outcome</td><td>Logs test; Connection logs screen</td></tr>
+    <tr><td>No test backdoor in production</td><td><code>GOOGLE_ENDPOINTS_OVERRIDE</code> is refused when <code>NODE_ENV=production</code></td><td>Config code; documented</td></tr>
+   </tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="limits">
+ <div class="in">
+  <h2>10 · Limitations, and the checklist to run with real Google</h2>
+  <div class="two">
+   <ol class="lim">
+    <li><b>Not yet run against real Google.</b> Everything was proven with the local stand-in only.</li>
+    <li><b>Restricted scope.</b> <code>drive.readonly</code> needs a Workspace Internal app or Google's verification. In Testing mode, reconnect every 7 days.</li>
+    <li><b>Polling, not push.</b> Changes are checked every 5 minutes by default, or on demand. Drive push notifications need a public webhook and were not added.</li>
+    <li><b>Single server process.</b> The worker and scheduler run inside the web server, as in Phase 2. Running several instances would need a shared scheduler lock.</li>
+    <li><b>Lost folder access</b> stops that folder's sync and shows "Folder inaccessible". Photos are only removed when a readable folder no longer contains them.</li>
+    <li><b>GPS in originals.</b> Originals are kept unchanged, as the brief asks, so a downloaded original keeps any GPS the camera wrote. The gallery's own previews carry no metadata. AJM to decide.</li>
+    <li><b>HEIC and RAW</b> files are reported as unsupported, not converted.</li>
+    <li><b>Phase 4 not started.</b> Guest requests and Gallery settings remain labelled previews.</li>
+   </ol>
+   <div>
+    <h3>Go-live checklist</h3>
+    <ol>
+     <li>Create the OAuth client (section 2) with the production redirect URI, and set <code>INTEGRATION_KEY</code>.</li>
+     <li>API credentials → Save → <b>Test credentials</b>: expect "Google accepted the Client ID and Client Secret".</li>
+     <li>Google Drive → <b>Connect</b>, sign in with the account that can see the AJM folders, and grant Drive access.</li>
+     <li><b>Select Drive folder</b> → the AJM root. Then Event folders → <b>Auto-map</b> or <b>Add Drive folder</b>.</li>
+     <li><b>Test connection</b>: all checks should be green. Wait in Sync monitor until Pending is 0.</li>
+     <li>Upload one photo to an event's Original Photos folder in Drive → <b>Synchronize now</b> → check it appears in Photos and in the gallery.</li>
+     <li>Move that photo to the Drive bin → synchronize → check it is gone from AJM.</li>
+     <li>Remove AJM under Google Account → Security → Third-party access → <b>Test connection</b> should say "Access revoked" → reconnect.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">Technical reference: <code>docs/PHASE3.md</code>. Earlier phases: <code>docs/REPORT.html</code> and <code>docs/PHASE2.md</code>. Generated from the build of 17 December 2026.</div>
+</footer>
+</body>
+</html>

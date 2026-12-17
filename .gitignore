@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+scripts/.cache
+*.tsbuildinfo
+next-env.d.ts
+.env*
+
+# Phase 2: local database, photo store, secrets, model weights and copied browser runtime
+.data/
+models/*.onnx
+public/face/
+tests/results/*-custom.json

@@ -1,0 +1,200 @@
+{
+  "source": "tests/fixtures (synthetic, AI-generated people)",
+  "model": "YuNet 2023mar (detector) + SFace 2021dec (128-d embedding), cosine similarity",
+  "thresholds": {
+    "strong": 0.55,
+    "match": 0.42,
+    "possible": 0.36
+  },
+  "faces": {
+    "total": 26,
+    "labelled": 20,
+    "unlabelledCrowd": 6
+  },
+  "detections": {
+    "selfie-a.jpg": 1,
+    "selfie-b.jpg": 2,
+    "events/a-lightbox.jpg": 3,
+    "events/a-santa.jpg": 1,
+    "events/a-01.jpg": 1,
+    "events/a-02.jpg": 0,
+    "events/a-03.jpg": 1,
+    "events/a-04.jpg": 1,
+    "events/a-05.jpg": 1,
+    "events/a-06.jpg": 1,
+    "events/a-07.jpg": 1,
+    "events/a-08.jpg": 1,
+    "events/b-01.jpg": 1,
+    "events/b-02.jpg": 3,
+    "events/b-03.jpg": 3,
+    "events/b-04.jpg": 1,
+    "events/b-05.jpg": 4,
+    "events/n-cross.jpg": 0,
+    "events/n-m-tree.jpg": 0,
+    "events/n-m-lights.jpg": 0
+  },
+  "pairs": {
+    "genuine": 184,
+    "impostor": 114
+  },
+  "scores": {
+    "genuine": {
+      "min": 0.208,
+      "max": 0.772,
+      "mean": 0.446
+    },
+    "impostor": {
+      "min": -0.188,
+      "max": 0.348,
+      "mean": 0.025
+    }
+  },
+  "atMatchThreshold": {
+    "falseMatchRate": 0,
+    "falseNonMatchRate": 0.5
+  },
+  "atPossibleThreshold": {
+    "falseMatchRate": 0,
+    "falseNonMatchRate": 0.299
+  },
+  "bySize": [
+    {
+      "minFacePx": 0,
+      "genuinePairs": 184,
+      "impostorPairs": 114,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.5
+    },
+    {
+      "minFacePx": 32,
+      "genuinePairs": 72,
+      "impostorPairs": 24,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.181
+    },
+    {
+      "minFacePx": 48,
+      "genuinePairs": 15,
+      "impostorPairs": 0,
+      "falseMatchRate": null,
+      "falseNonMatchRate": 0
+    }
+  ],
+  "sweep": [
+    {
+      "threshold": 0.26,
+      "falseMatchRate": 0.009,
+      "falseNonMatchRate": 0.038
+    },
+    {
+      "threshold": 0.28,
+      "falseMatchRate": 0.009,
+      "falseNonMatchRate": 0.092
+    },
+    {
+      "threshold": 0.3,
+      "falseMatchRate": 0.009,
+      "falseNonMatchRate": 0.12
+    },
+    {
+      "threshold": 0.32,
+      "falseMatchRate": 0.009,
+      "falseNonMatchRate": 0.168
+    },
+    {
+      "threshold": 0.34,
+      "falseMatchRate": 0.009,
+      "falseNonMatchRate": 0.255
+    },
+    {
+      "threshold": 0.36,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.299
+    },
+    {
+      "threshold": 0.38,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.375
+    },
+    {
+      "threshold": 0.4,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.429
+    },
+    {
+      "threshold": 0.42,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.5
+    },
+    {
+      "threshold": 0.44,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.56
+    },
+    {
+      "threshold": 0.46,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.598
+    },
+    {
+      "threshold": 0.48,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.647
+    },
+    {
+      "threshold": 0.5,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.668
+    },
+    {
+      "threshold": 0.52,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.707
+    },
+    {
+      "threshold": 0.54,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.745
+    },
+    {
+      "threshold": 0.56,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.793
+    },
+    {
+      "threshold": 0.58,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.81
+    },
+    {
+      "threshold": 0.6,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.842
+    },
+    {
+      "threshold": 0.62,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.87
+    },
+    {
+      "threshold": 0.64,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.886
+    },
+    {
+      "threshold": 0.66,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.924
+    },
+    {
+      "threshold": 0.68,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.951
+    },
+    {
+      "threshold": 0.7,
+      "falseMatchRate": 0,
+      "falseNonMatchRate": 0.967
+    }
+  ]
+}
