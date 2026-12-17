@@ -109,7 +109,7 @@ test("import throughput at concurrency 1, 2 and 4 (face indexing off)", async ()
     await until(r.app, "select count(*) as n from drive_files where status = 'imported'", (n) => n === N);
     const totalMs = performance.now() - r.t0;
     await r.app.worker.drain();
-    const syncs = await r.app.db.query<{ mode: string; trigger: string; duration_ms: number; api_calls: number; files_seen: number }>("select mode, trigger, duration_ms, api_calls, files_seen from drive_sync_jobs where status = 'done' order by started_at");
+    const syncs = await r.app.db.query<{ mode: string; trigger: string; duration_ms: number; api_calls: number; files_seen: number }>("select mode, `trigger`, duration_ms, api_calls, files_seen from drive_sync_jobs where status = 'done' order by started_at");
     const [st] = await r.app.db.query<{ bytes: string }>("select coalesce(sum(size), 0) as bytes from drive_files where status = 'imported'");
     const stored = await readdir(path.join(r.dir, "storage"), { recursive: true });
     // The sync started by auto-mapping lists the three folders (the one at connect time ran before any mapping).
