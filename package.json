@@ -12,7 +12,7 @@
     "predev": "node scripts/setup.mjs --assets",
     "dev": "next dev",
     "dev:https": "next dev --experimental-https -H 0.0.0.0",
-    "prebuild": "node scripts/setup.mjs --assets",
+    "prebuild": "node scripts/setup.mjs --models",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",

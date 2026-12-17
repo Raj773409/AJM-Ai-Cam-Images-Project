@@ -36,7 +36,12 @@ export default function FindPhotos() {
   const nativeCam = useRef<HTMLInputElement>(null);
   const [nativeShot, setNativeShot] = useState<File | null>(null);
 
-  useEffect(() => { api<{ policyVersion: string; retentionHours: number }>("/api/consent").then(setPolicy, () => {}); }, []);
+  const [policyFailed, setPolicyFailed] = useState(false);
+  const loadPolicy = useCallback(() => {
+    setPolicyFailed(false);
+    api<{ policyVersion: string; retentionHours: number }>("/api/consent").then(setPolicy, () => setPolicyFailed(true));
+  }, []);
+  useEffect(loadPolicy, [loadPolicy]);
   // Opened from the selfie QR code: skip the intro. Consent is still asked; its button then opens the camera.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -199,6 +204,7 @@ export default function FindPhotos() {
               <label className="check"><input type="checkbox" checked={agree.age} onChange={(e) => { setAgree({ ...agree, age: e.target.checked }); if (e.target.checked) setMinor(false); }} /><span><Check size={13} /></span> I am 18 or older.</label>
               <button className="text-link fx-minor" onClick={() => { setMinor(true); setAgree({ ...agree, age: false }); }}>I&apos;m under 18</button>
               {minor && <p className="fx-note" role="status"><ShieldCheck size={15} /> Face search isn&apos;t available for under-18s. Please ask a parent or guardian to look through the gallery with you.</p>}
+              {policyFailed && <p className="fx-note" role="alert"><ShieldCheck size={15} /> Face search is unavailable right now (the server isn&apos;t responding). You can still browse the gallery. <button className="text-link" onClick={loadPolicy}>Try again</button></p>}
               <div className="fx-actions">
                 <button className="pill fx-wide" disabled={!agree.use || !agree.age || busy || !policy} onClick={giveConsent}>{busy ? "One moment…" : "Continue to camera"} <span><ArrowRight size={17} /></span></button>
                 <a className="ghost" href="#gallery" onClick={() => setPhase("intro")}>Browse without face search</a>
